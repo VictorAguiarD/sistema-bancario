@@ -1,6 +1,7 @@
 from datetime import datetime
 import getpass
 
+# Classe base Conta
 class Conta:
     def __init__(self, agencia, numero_conta, usuario, senha):
         self.agencia = agencia
@@ -10,7 +11,6 @@ class Conta:
         self.valorConta = 0.0
         self.saques = []
         self.depositos = []
-        self.limiteDiario = 3
 
     def deposito(self, valor):
         if valor > 0:
@@ -22,17 +22,7 @@ class Conta:
             print("Erro: O valor deve ser positivo e maior que zero.")
 
     def realizar_saque(self, valor):
-        if len(self.saques) >= self.limiteDiario:
-            print("Erro: Você já atingiu o limite diário de saques!")
-        elif valor <= 0:
-            print("Erro: O valor deve ser maior que zero!")
-        elif self.valorConta < valor:
-            print("Erro: Saldo insuficiente para saque!")
-        else:
-            self.valorConta -= valor
-            data = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-            self.saques.append((data, valor))
-            print(f"Saque de R${valor:.2f} realizado com sucesso!")
+        raise NotImplementedError("Este método será implementado nas subclasses.")
 
     def exibir_extrato(self):
         print("\n------ EXTRATO COMPLETO ------")
@@ -54,113 +44,150 @@ class Conta:
         print(f"\n>> Saldo atual: R${self.valorConta:.2f}")
         print("------------------------------")
 
+
+# Subclasse ContaCorrente
+class ContaCorrente(Conta):
+    def __init__(self, agencia, numero_conta, usuario, senha):
+        super().__init__(agencia, numero_conta, usuario, senha)
+        self.limiteDiario = 3
+
+    def realizar_saque(self, valor):
+        if len(self.saques) >= self.limiteDiario:
+            print("Erro: Você já atingiu o limite diário de saques!")
+        elif valor <= 0:
+            print("Erro: O valor deve ser maior que zero!")
+        elif self.valorConta < valor:
+            print("Erro: Saldo insuficiente para saque!")
+        else:
+            self.valorConta -= valor
+            data = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+            self.saques.append((data, valor))
+            print(f"[Conta Corrente] Saque de R${valor:.2f} realizado com sucesso!")
+
+
+# Subclasse ContaPoupanca
+class ContaPoupanca(Conta):
+    def __init__(self, agencia, numero_conta, usuario, senha):
+        super().__init__(agencia, numero_conta, usuario, senha)
+        self.limiteDiario = 1
+
+    def realizar_saque(self, valor):
+        if len(self.saques) >= self.limiteDiario:
+            print("Erro: Limite de saques da poupança atingido.")
+        elif valor <= 0:
+            print("Erro: Valor inválido.")
+        elif self.valorConta < valor:
+            print("Erro: Saldo insuficiente.")
+        else:
+            self.valorConta -= valor
+            data = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+            self.saques.append((data, valor))
+            print(f"[Conta Poupança] Saque de R${valor:.2f} realizado com sucesso!")
+
+
+# Classe principal do banco
 class bancoDio:
     def __init__(self):
-        self.contas = {}  # chave: numero_conta, valor: Conta
-        self.usuario_logado = None  # objeto Conta logada
+        self.contas = {}
+        self.usuario_logado = None
 
     def criar_conta(self):
         print("\n----- Criar Conta -----")
-        agencia = input("Informe a agência: ").strip()
-        numero_conta = input("Informe o número da conta: ").strip()
+        agencia = input("Agência: ").strip()
+        numero_conta = input("Número da Conta: ").strip()
 
         if numero_conta in self.contas:
-            print("Erro: Conta já existe!")
+            print("Erro: Esta conta já existe.")
             return
 
-        usuario = input("Informe o nome do usuário: ").strip()
-        senha = getpass.getpass("Crie uma senha: ")
+        usuario = input("Nome do Usuário: ").strip()
+        senha = getpass.getpass("Crie sua senha: ")
+        tipo = input("Tipo de conta (1 - Corrente | 2 - Poupança): ")
 
-        conta = Conta(agencia, numero_conta, usuario, senha)
+        if tipo == "1":
+            conta = ContaCorrente(agencia, numero_conta, usuario, senha)
+        elif tipo == "2":
+            conta = ContaPoupanca(agencia, numero_conta, usuario, senha)
+        else:
+            print("Tipo de conta inválido.")
+            return
+
         self.contas[numero_conta] = conta
-        print(f"Conta criada com sucesso para o usuário {usuario}!\n")
+        print(f"Conta {numero_conta} criada com sucesso para {usuario}!")
 
     def login_conta(self):
         print("\n----- Login -----")
-        numero_conta = input("Informe o número da conta: ").strip()
-        senha = getpass.getpass("Informe a senha: ")
+        numero_conta = input("Número da conta: ").strip()
+        senha = getpass.getpass("Senha: ")
 
         conta = self.contas.get(numero_conta)
         if conta and conta.senha == senha:
             self.usuario_logado = conta
-            print(f"Login realizado com sucesso! Bem-vindo(a), {conta.usuario}.\n")
+            print(f"Bem-vindo(a), {conta.usuario}!")
             return True
         else:
-            print("Erro: Número da conta ou senha inválidos.\n")
+            print("Conta ou senha inválida.")
             return False
 
     def logout(self):
         if self.usuario_logado:
-            print(f"Usuário {self.usuario_logado.usuario} desconectado.")
+            print(f"{self.usuario_logado.usuario} saiu da conta.")
             self.usuario_logado = None
 
+
+# Função para executar ações
 def executar_opcao(opcao, banco):
     if banco.usuario_logado is None:
-        # Menu inicial: criar conta, login ou sair
         if opcao == "1":
             banco.criar_conta()
-            return True
         elif opcao == "2":
-            if banco.login_conta():
-                return True
-            else:
-                return True
+            banco.login_conta()
         elif opcao == "0":
             print("Obrigado por usar o BancoDio. Até logo!")
             return False
         else:
-            print("Opção inválida, tente novamente.")
-            return True
+            print("Opção inválida.")
+        return True
     else:
-        # Menu da conta logada
         conta = banco.usuario_logado
-
         if opcao == "1":
             try:
-                valor = float(input("Digite o valor que deseja depositar: "))
+                valor = float(input("Valor do depósito: "))
                 conta.deposito(valor)
             except ValueError:
-                print("Erro: Digite um valor numérico válido.")
-            return True
-
+                print("Digite um valor válido.")
         elif opcao == "2":
             try:
-                valor = float(input("Digite o valor que deseja sacar: "))
+                valor = float(input("Valor do saque: "))
                 conta.realizar_saque(valor)
             except ValueError:
-                print("Erro: Digite um valor numérico válido.")
-            return True
-
+                print("Valor inválido.")
         elif opcao == "3":
             conta.exibir_extrato()
-            return True
-
         elif opcao == "4":
             banco.logout()
-            return True
-
         elif opcao == "0":
-            print("Obrigado por usar o BancoDio. Até logo!")
+            print("Saindo do sistema...")
             return False
-
         else:
-            print("Opção inválida, tente novamente.")
-            return True
+            print("Opção inválida.")
+        return True
 
-# Programa principal
+
+# Menu principal
 def main():
     banco = bancoDio()
     while True:
         if banco.usuario_logado is None:
-            print("\n------ BancoDio ------")
+            print("\n----- BancoDio -----")
             print("1 - Criar Conta")
             print("2 - Login")
             print("0 - Sair")
         else:
-            print(f"\n------ BancoDio - Usuário: {banco.usuario_logado.usuario} ------")
+            print(f"\n----- Conta de {banco.usuario_logado.usuario} -----")
             print("1 - Depositar")
             print("2 - Sacar")
-            print("3 - Extrato")
+            print("3 - Ver Extrato")
             print("4 - Logout")
             print("0 - Sair")
 
