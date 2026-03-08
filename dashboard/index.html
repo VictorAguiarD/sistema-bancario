@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dio Dashboard | Subscription Insights</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Dio<span>Dash</span></h2>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active">Overview</li>
+                    <li>Reports</li>
+                    <li>Settings</li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <h1>Dashboard Overview</h1>
+                <p class="subtitle">Insights from the Base Dio Subscriptions</p>
+            </header>
+
+            <!-- Metrics Cards -->
+            <section class="cards">
+                <div class="card">
+                    <h3>Total Subscribers</h3>
+                    <p class="metric" id="total-subscribers">--</p>
+                </div>
+                <div class="card">
+                    <h3>Total Revenue</h3>
+                    <p class="metric" id="total-revenue">$--</p>
+                </div>
+                <div class="card">
+                    <h3>EA Play Add-ons</h3>
+                    <p class="metric" id="ea-play">--</p>
+                </div>
+                <div class="card">
+                    <h3>Minecraft Add-ons</h3>
+                    <p class="metric" id="minecraft">--</p>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-grid">
+                <div class="chart-container">
+                    <h3>Plan Distribution</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="planChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Revenue by Plan</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container full-width">
+                    <h3>Monthly Signups</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="signupsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Subscription Types</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="subTypeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Auto Renewal Status</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="autoRenewalChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
